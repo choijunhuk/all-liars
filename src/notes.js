@@ -36,3 +36,5 @@ export function hint(c, notes, holds) {
   const step = c.proof.find((s) => s.marks.some(([key, i, j, v]) => { const now = seen(notes, c.n, key, i, j); return v === 2 ? now !== 2 : !now; }));
   return step ? { step } : { done: true };
 }
+/** 범인이 아닌 것으로 드러난 사람의 ✕. 되돌리기를 해도 남는다 */
+export const cross = (notes, n, out, room) => [...out].reduce((s, i) => (s[cell("room", i, room)] === 1 ? s : write(s, n, "room", i, room, 1)), notes);

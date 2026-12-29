@@ -95,7 +95,6 @@ export const holds = (c, key, i, j) => (key === "both" ? c.truth.time[c.truth.wh
 // 표에 ✕와 ○를 하나씩 채워 가며 범인을 찾는다. 찍어서 맞추는 단계는 없다. 못 풀면 null
 const ROWS = { room: PEOPLE, time: PEOPLE, both: ROOMS }, COLS = { room: ROOMS, time: TIMES, both: TIMES };
 const naming = (key, i, j) => (key === "room" ? `${josa(PEOPLE[i], "은", "는")} ${ROOMS[j]}` : key === "time" ? `${josa(PEOPLE[i], "은", "는")} ${TIMES[j]}` : `${josa(ROOMS[i], "은", "는")} ${TIMES[j]}`);
-const topic = (row) => josa(ROWS[row[0]][row[1]], "은", "는");
 
 /** @returns {null | {why:string, say?:number, marks:[string,number,number,1|2][]}[]} 범인까지 필요한 단계만 */
 export function deduce(c) {
@@ -131,7 +130,7 @@ export function deduce(c) {
   }));
   const relate = () => c.says.some((q, k) => {
     const f = q.fact, pair = f.late ?? f.near ?? f.far; if (!pair) return false; const [x, y] = pair, ok = f.late ? (s, t) => s > t : f.near ? (s, t) => Math.abs(s - t) === 1 : (s, t) => s !== t && Math.abs(s - t) !== 1;
-    const cut = (r, o, fit) => { const bad = N.filter((s) => !no(...row(r, s)) && !N.some((t) => fit(s, t) && !no(...row(o, t)))); return bad.length && note((marks) => `뒤집으면 "${q.flip}"입니다. 그래서 ${topic(r)} ${josa(list(marks.filter((m) => m[1] === r[1])), "이", "가")} 될 수 없습니다.`, N.map((t) => row(o, t)).filter((m) => no(...m)), bad.map((s) => [...row(r, s), 1]), k); };
+    const cut = (r, o, fit) => { const bad = N.filter((s) => !no(...row(r, s)) && !N.some((t) => fit(s, t) && !no(...row(o, t)))); return bad.length && note((marks) => `뒤집으면 "${q.flip}"입니다. 그래서 ${ROWS[r[0]][r[1]]}의 시각은 ${josa(list(marks.filter((m) => m[1] === r[1])), "이", "가")} 아닙니다.`, N.map((t) => row(o, t)).filter((m) => no(...m)), bad.map((s) => [...row(r, s), 1]), k); };
     return cut(x, y, ok) || cut(y, x, (s, t) => ok(t, s));
   });
   const twins = () => Object.keys(g).some((key) => (key === "both" && !c.linked ? false : N.some((i) => N.some((k) => {

@@ -35,12 +35,13 @@ export function makeLight(canvas, src) {
   try { g.attachShader(p, sh(g.VERTEX_SHADER, VERT)); g.attachShader(p, sh(g.FRAGMENT_SHADER, FRAG)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); } catch (e) { console.warn("빛 셰이더를 쓰지 못합니다.", e); return null; }
   g.useProgram(p); g.bindVertexArray(g.createVertexArray()); const at = {}, u = (n) => (at[n] ??= g.getUniformLocation(p, n)), tex = {}, wait = {};
   const load = (name) => (wait[name] ??= new Promise((ok) => { const i = new Image(); i.onerror = () => ok(false); i.onload = () => { const x = tex[name] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, x); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, i); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.MIRRORED_REPEAT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.MIRRORED_REPEAT); ok(true); }; i.src = src(name); }));
-  let a = null, b = null, focA = .5, focB = .5, fade = 1, scale = Math.min(devicePixelRatio || 1, 1.5), n = 0, spent = 0, lost = false;
+  let a = null, b = null, focA = .5, focB = .5, fade = 1, scale = Math.min(devicePixelRatio || 1, 1.5), n = 0, spent = 0, lost = false, ask = 0;
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; canvas.hidden = true; });
   const size = () => { canvas.width = Math.max(1, canvas.clientWidth * scale); canvas.height = Math.max(1, canvas.clientHeight * scale); g.viewport(0, 0, canvas.width, canvas.height); };
   return {
     size, load,
-    async show(name, foc = .5, still = false) { if (!(await load(name))) return; if (b) { a = b; focA = focB; } b = name; focB = foc; fade = a && !still ? 0 : 1; a ??= b; },
+    async show(name, foc = .5, still = false) { const mine = ++ask; if (!(await load(name)) || mine !== ask) return; // 늦게 받은 그림이 새 장면을 덮지 않게
+      if (b) { a = b; focA = focB; } b = name; focB = foc; fade = a && !still ? 0 : 1; a ??= b; },
     draw(dt, s) {
       if (lost || !b) return; spent += dt; if (++n === 50) { if (spent / n > .03 && scale > .55) { scale *= .75; size(); } n = spent = 0; } // 느린 기기에서는 해상도를 낮춘다
       fade = Math.min(1, fade + dt / 1.1); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex[a]); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, tex[b]); g.uniform1i(u("A"), 0); g.uniform1i(u("B"), 1);

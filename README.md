@@ -37,6 +37,7 @@
 ```
 src/rules.js   사건을 만들고 푼다. 화면을 모른다
 src/notes.js   수첩의 표시와 귀띔. 화면을 모른다
+src/progress.js 하다 만 수사와 연속 기록. 화면을 모른다
 src/cases.js   정해진 열두 사건과 오늘의 사건
 src/game.js    화면과 연출, 조작
 src/light.js   그림에 등불, 비, 번개를 비추는 WebGL2 셰이더
@@ -49,5 +50,7 @@ test/          규칙 시험
 음악과 효과음은 음원 파일 없이 코드로 만듭니다. WebGL2를 쓸 수 없는 기기에서는 빛 효과 없이 그림만 나옵니다.
 
 그림은 모두 OpenAI의 이미지 생성(Codex)으로 새로 그렸습니다. 인물마다 평소 표정과 거짓말을 들킨 표정이 한 장씩 있습니다.
+
+글꼴은 Song Myung, Gowun Batang, Pretendard이고 모두 SIL Open Font License 1.1입니다. jsDelivr에서 내려받습니다.
 
 아이디어부터 구현까지 AI(Claude)에게 맡겨 만든 게임입니다.
