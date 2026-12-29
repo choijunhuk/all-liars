@@ -62,7 +62,7 @@ export async function start(root) {
     locked = true; c.says.forEach((_, j) => flipped.add(j)); draw(); k.tip("");
     const a = k.board.querySelector(".accuse"), order = [...Array(c.n).keys()].sort((x, y) => c.truth.time[x] - c.truth.time[y]);
     a.className = "accuse truth";
-    a.innerHTML = `<h2>${win ? `${PEOPLE[c.culprit]}, 맞습니다` : `범인은 ${PEOPLE[c.culprit]}${has(PEOPLE[c.culprit]) ? "이었" : "였"}습니다`}</h2><ol>${order.map((i) => `<li${i === c.culprit ? ' class="it"' : ""}><b>${TIMES[c.truth.time[i]]}</b><span>${PEOPLE[i]}${has(PEOPLE[i]) ? "이" : "가"} ${ROOMS[c.truth.room[i]]}${has(ROOMS[c.truth.room[i]]) ? "으로" : "로"} 갔습니다.</span></li>`).join("")}</ol><button type="button" class="btn">${win ? "다음 사건" : "처음부터"}</button>`;
+    a.innerHTML = `<h2>${win ? `${PEOPLE[c.culprit]}, 맞습니다` : `범인은 ${PEOPLE[c.culprit]}${has(PEOPLE[c.culprit]) ? "이었" : "였"}습니다`}</h2><ol>${order.map((i) => `<li${i === c.culprit ? ' class="it"' : ""}><b>${TIMES[c.truth.time[i]]}</b><span>${PEOPLE[i]}${has(PEOPLE[i]) ? "이" : "가"} ${ROOMS[c.truth.room[i]]}${has(ROOMS[c.truth.room[i]]) % 8 ? "으로" : "로"} 갔습니다.</span></li>`).join("")}</ol><button type="button" class="btn">${win ? "다음 사건" : "처음부터"}</button>`;
     const b = a.querySelector("button"); b.addEventListener("click", () => { if (win) { level++; if (chances < 2 && level % 3 === 0) chances++; next(); } else begin(); });
     a.scrollIntoView({ block: "end" }); setTimeout(() => b.focus({ preventScroll: true }), 300);
   }

@@ -19,8 +19,8 @@ function make(rnd, n, by) {
   const K = [
     () => ({ is: (w) => w.room[a] === r, say: `${S} ${ROOMS[r]}에 있었어요.`, flip: `${N}: ${ROOMS[r]} 아님`, mark: ["room", a, r, false] }),
     () => ({ is: (w) => w.time[a] === t, say: `${S} ${TIMES[t]}에 움직였어요.`, flip: `${N}: ${TIMES[t]} 아님`, mark: ["time", a, t, false] }),
-    () => ({ is: (w) => w.room[a] !== r, say: `${S} ${ROOMS[r]} 근처에도 안 갔어요.`, flip: `${N}: ${ROOMS[r]}`, mark: ["room", a, r, true], hard: 3 }),
-    () => ({ is: (w) => w.time[a] !== t, say: `${S} ${TIMES[t]}에는 자고 있었어요.`, flip: `${N}: ${TIMES[t]}`, mark: ["time", a, t, true], hard: 3 }),
+    () => ({ is: (w) => w.room[a] !== r, say: `${S} ${ROOMS[r]}에는 가지 않았어요.`, flip: `${N}: ${ROOMS[r]}`, mark: ["room", a, r, true], hard: 3 }),
+    () => ({ is: (w) => w.time[a] !== t, say: `${S} ${TIMES[t]}에는 움직이지 않았어요.`, flip: `${N}: ${TIMES[t]}`, mark: ["time", a, t, true], hard: 3 }),
     () => ({ is: (w) => w.time[a] < w.time[b], say: `${S} ${B === "나" ? "저" : B}보다 먼저 움직였어요.`, flip: `${N}${i(N)} ${PEOPLE[b]}보다 늦음` }),
     () => ({ is: (w) => w.time[a] > w.time[b], say: `${S} ${B === "나" ? "저" : B}보다 늦게 움직였어요.`, flip: `${N}${i(N)} ${PEOPLE[b]}보다 먼저` }),
     () => ({ is: (w) => w.time[w.room.indexOf(r)] !== t, say: `${ROOMS[r]}에 간 사람은 ${TIMES[t]}에 움직이지 않았어요.`, flip: `${ROOMS[r]}에 간 사람은 ${TIMES[t]}` , hard: 2 }),
