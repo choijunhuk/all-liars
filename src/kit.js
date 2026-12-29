@@ -24,13 +24,12 @@ export function kit(root, id, name) {
       const b = document.createElement("button"); b.type = "button"; b.textContent = label; q(".keys").append(b);
       b.addEventListener("click", (e) => { fn(); if (e.detail) q("canvas")?.focus({ preventScroll: true }); }); return b; // 마우스로 눌렀으면 키보드 조작을 게임으로 돌려준다
     },
-    over(title, text, label, again) {
-      const o = q(".over"), back = [".board", ".hud", ".foot"].map(q); o.hidden = false; back.forEach((e) => { e.inert = true; });
-      o.innerHTML = `<div><h2></h2><p></p><button type="button" class="btn"></button></div>`;
-      o.querySelector("h2").textContent = title; o.querySelector("p").textContent = text;
-      const b = o.querySelector("button"); b.textContent = label;
-      b.addEventListener("click", () => { o.hidden = true; back.forEach((e) => { e.inert = false; }); q("canvas")?.focus({ preventScroll: true }); again(); });
-      setTimeout(() => alive && !o.hidden && b.focus({ preventScroll: true }), 350); // 급히 누르던 키가 바로 다시 시작시키지 않게
+    /** 화면을 덮는 판. 단추를 누르면 닫히고, 그동안 뒤쪽은 잠긴다 */
+    panel(html, fn) {
+      const o = q(".over"), back = [".board", ".hud", ".foot"].map(q); o.hidden = false; o.innerHTML = `<div>${html}</div>`; back.forEach((e) => { e.inert = true; });
+      const close = () => { o.hidden = true; back.forEach((e) => { e.inert = false; }); q("canvas")?.focus({ preventScroll: true }); };
+      o.onclick = (e) => { const b = e.target.closest("button"); if (b) { close(); fn(b.dataset.go); } };
+      setTimeout(() => alive && !o.hidden && (o.querySelector(".btn, .now") ?? o.querySelector("button")).focus({ preventScroll: true }), 300); // 급히 누르던 키가 바로 넘기지 않게
     },
     get paused() { return !q(".over").hidden; },
     loop(fn) {
