@@ -1,0 +1,6 @@
+import assert from "node:assert/strict"; import test from "node:test";
+import { CASES, story } from "../src/cases.js"; import { main, shout, stance, threads } from "../src/notes.js"; import { KINDS } from "../src/rules.js";
+const fix = (c, j) => KINDS[c.says[j].kind].fix(c, c.says[j], c.truth), none = new Set();
+test("모든 사건에서 두 사람의 말을 바르게 고치면 실이 남지 않고 외칠 수 있다", () => { for (let no = 1; no < CASES.length; no++) { const c = story(no); for (let a = 0; a < c.n; a++) for (let b = a + 1; b < c.n; b++) { const x = main(c, a), y = main(c, b), d = { [x]: fix(c, x), [y]: fix(c, y) }; assert.equal(stance(c, d, none, a, b), "ok", `${no} ${a} ${b}`); const s = shout(c, d, a, b); assert.ok(s.right); assert.equal(s.blame, [a, b].includes(c.culprit) ? c.culprit : null); assert.ok(!threads(c, d, a, b).some((t) => t.from.j === x && t.to.j === y)); } } });
+test("혼자 서 있거나 한 사람만 고치면 외칠 수 없다", () => { const c = story(3), x = main(c, 0); assert.equal(stance(c, { [x]: fix(c, x) }, none, 0, null), "alone"); assert.equal(stance(c, { [x]: fix(c, x) }, none, 0, 1), "open"); });
+test("첫 사건은 한 사람씩 외친다", () => { const c = story(0); for (let p = 0; p < c.n; p++) assert.equal(stance(c, { [main(c, p)]: fix(c, main(c, p)) }, none, p, null), "ok"); });

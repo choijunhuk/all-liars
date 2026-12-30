@@ -1,5 +1,5 @@
 // 다섯 사람의 말투. 규칙이 정한 거짓말을 사람의 말로 옮긴다. 화면을 모른다.
-import { KINDS, ROOMS, TIMES, josa } from "./rules.js";
+import { KINDS, PEOPLE, ROOMS, TIMES, josa } from "./rules.js";
 
 /** 서로를 부르는 말. CALL[말하는 사람][불리는 사람] */
 const CALL = [
@@ -34,6 +34,12 @@ export function speak(q, draft = {}) {
 }
 export const plain = (q) => speak(q).map((x) => x.text).join("");
 
+/** 얼굴 밑에 놓는 짧은 줄. 조각마다 { slot, v, text } */
+export function brief(q, draft = {}) {
+  const w = (k) => ({ slot: k, v: k in draft ? draft[k] : q[k], text: k in draft && draft[k] === null ? "?" : word(4, k, draft[k] ?? q[k]), fixed: k in draft }), who = (p) => ({ text: PEOPLE[p] });
+  return { act: () => [{ text: (draft.act ?? q.act) ? "가져갔다" : "안 가져갔다", fixed: "act" in draft }], alibi: () => [w("time"), w("room")], place: () => [who(q.who), w("room")], clock: () => [who(q.who), w("time")], seen: () => [{ ...who(draft.who ?? q.who), fixed: "who" in draft }, w("time"), w("room")], order: () => [{ text: `${PEOPLE[q.who]}보다` }, w("dir")], topic: () => [{ text: `${PEOPLE[q.who]}의` }, w("topic")], alike: () => [{ text: `${q.one === q.by ? "나" : PEOPLE[q.one]}, ${PEOPLE[q.who]}` }, { ...w("alike"), text: ["같음", "다름"][draft.alike ?? q.alike] }] }[q.kind]();
+}
+
 /** 알리바이에 덧붙이는 그럴듯한 구실. EXCUSE[사람][말한 방] */
 export const EXCUSE = [
   ["읽던 책이 있었거든요.", "차를 우리던 참이었어요.", "장미를 보고 싶었거든요.", "옛 앨범을 찾았답니다.", "벽난로가 따뜻했거든요."],
@@ -50,10 +56,9 @@ const TRUE_ROOM = [
   ["서재에서 남의 글을 베꼈어요.", "주방에서 밤참을 훔쳐 먹었어요.", "온실에서 주인공 흉내를 냈어요.", "다락에서 원고를 태웠어요.", "거실에서 한 줄도 못 썼어요."],
 ];
 const TRUE_TIME = ["시각쯤은 넘어가 주실 줄 알았어요.", "시계를 안 보시는 줄 알았습니다.", "네, 시각은 지어냈어요.", "시각만은 숨기고 싶었습지요.", "시각은 고쳐 썼어요."];
-const TRUE_REST = ["남의 이야기는 그만하지요.", "눈이 밝으시군요.", "알았어요. 거짓말이에요.", "송구합니다.", "그건 제가 지어낸 거예요."];
 const TRUE_ACT = ["가져간 척해 보고 싶었답니다.", "범인이 더 멋있어 보였습니다.", "그냥 한 말이에요.", "제 탓이려니 했습지요.", "이야기가 재미있어지잖아요."];
 /** 거짓말을 들킨 사람이 털어놓는 말 */
-export const confess = (q, fix) => (q.kind === "act" ? TRUE_ACT : q.kind !== "alibi" ? TRUE_REST : fix.room !== undefined ? TRUE_ROOM.map((x) => x[fix.room]) : TRUE_TIME)[q.by];
+export const confess = (q, fix) => (q.kind === "act" ? TRUE_ACT : fix.room !== undefined ? TRUE_ROOM.map((x) => x[fix.room]) : TRUE_TIME)[q.by];
 /** 낱말을 짚었을 때의 대꾸. 맞았는지는 알려 주지 않는다 */
 export const REACT = [["그 말이 어때서요?", "어머, 저를 의심하세요?"], ["허허, 잘 들으셨는데요.", "그 낱말이 마음에 걸리십니까?"], ["왜요.", "들은 대로예요."], ["틀림없습니다만.", "제 말을 못 믿으시는지요."], ["거기요? 정말 거기요?", "흥미로운 전개네요."]];
 /** 헛짚었을 때 */
