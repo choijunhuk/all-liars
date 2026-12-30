@@ -113,7 +113,7 @@ export async function start(root) {
   }
   /** 첫 사건은 글 대신 짚을 곳을 밝혀 준다. 그 뒤로는 막힌 까닭만 한 줄로 알린다 */
   function coach() {
-    const no = mode.type === "case" ? mode.no : 99, st = stance(c, drafts, caught, ...seats), any = seats.some((p) => p !== null && !caught.has(main(c, p)) && ready(drafts[main(c, p)] ?? {})), touched = Object.keys(drafts).length > 0; k.board.classList.toggle("first", no === 0 && !caught.size); k.board.classList.toggle("lead", no < 3 && !!c.scene && seats[1] === null); if (!c.scene) return k.tip(no === 0 && !touched && !caught.size ? "노란 낱말을 눌러 참말로 고치세요." : "");
+    const no = mode.type === "case" ? mode.no : 99, st = stance(c, drafts, caught, ...seats), any = seats.some((p) => p !== null && !caught.has(main(c, p)) && ready(drafts[main(c, p)] ?? {})), touched = Object.keys(drafts).length > 0; k.board.classList.toggle("first", no === 0 && !caught.size); k.board.classList.toggle("lead", no < 3 && !!c.scene && seats[1] === null); if (!c.scene) return k.tip(no === 0 && !touched && !caught.size ? "모두 거짓말입니다. 노란 말을 뒤집으세요." : "");
     k.tip(st === "clash" ? "붉은 실이 남았습니다. 두 사람이 같은 때나 같은 방에 있을 수는 없습니다." : st === "alone" && (any || (no < 3 && !touched)) ? (any ? "다른 얼굴을 눌러 맞세우세요. 그 말까지 고치면 외칠 수 있습니다." : "다른 얼굴을 누르면 두 말을 맞댑니다.") : st === "open" && any ? "맞댄 사람의 말도 고쳐야 외칠 수 있습니다. 서로가 서로의 근거입니다." : st === "open" && no < 3 && !touched ? "거짓인 낱말을 짚으세요." : "");
   }
 
